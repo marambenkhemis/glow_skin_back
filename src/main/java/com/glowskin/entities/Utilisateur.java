@@ -1,10 +1,10 @@
 package com.glowskin.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table(name = "utilisateurs")
@@ -13,6 +13,14 @@ import lombok.Setter;
 @Getter @Setter
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "dtype")
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME,property = "role")
+@JsonSubTypes({
+        @JsonSubTypes.Type(value=Administrateur.class,name="ADMIN"),
+        @JsonSubTypes.Type(value=Client.class,name="CLIENT"),
+        @JsonSubTypes.Type(value=Preparateur.class,name="Preparateur"),
+        @JsonSubTypes.Type(value=Livreur.class,name="LIVREUR"),
+
+})
 public abstract class Utilisateur {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -20,7 +28,9 @@ public abstract class Utilisateur {
     private String nom;
     @Column(unique = true)
     private String email;
+    @JsonIgnore
     private String password;
+    private boolean actif=true;
 
     public abstract String getRole();
 }
