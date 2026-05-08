@@ -41,12 +41,12 @@ public class Commande {
     @JsonIgnoreProperties({"password","commandes"})
     private Preparateur preparateur;
 
-    /*
+
     @ManyToOne
     @JoinColumn(name = "livreur_id")
     @JsonIgnoreProperties({"password","commandes"})
     private Livreur livreur;
-     */
+
 
     @OneToMany(mappedBy = "commande", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonIgnoreProperties("commande")
