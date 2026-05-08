@@ -20,6 +20,9 @@ public class LigneCommande {
     @ManyToOne
     @JoinColumn(name = "commande_id")
     private Commande commande;
+    @ManyToOne
+    @JoinColumn(name = "id_produit")
+    private Produit produit;
 
     /*@ManyToOne
     @JoinColumn(name = "produit_id")

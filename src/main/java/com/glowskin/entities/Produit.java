@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Entity
 @Table(name = "produit")
 @Getter
@@ -31,4 +33,6 @@ public class Produit {
     @JoinColumn(name = "id_categorie")
     @JsonIgnoreProperties({"produits"})
     private  Categorie categorie;
+    @OneToMany(mappedBy = "produit")
+    private List<LigneCommande> ligneCommandes;
 }
