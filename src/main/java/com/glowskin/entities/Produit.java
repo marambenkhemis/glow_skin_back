@@ -21,10 +21,14 @@ public class Produit {
     private Integer id;
     private String nom;
     private String description;
-    private Double prix;
+    private double prix;
     private Integer stock;
-    private Double promotion;
-    private Double tauxReduction;
+    private double promotion = 0;
+    private double tauxReduction = 0;
+    private String imageUrl;
+    private double note = 0;
+    private int nombreAvis = 0;
+
     @ManyToOne
     @JoinColumn(name = "id_administrateur")
     @JsonIgnoreProperties({"password","produits"})

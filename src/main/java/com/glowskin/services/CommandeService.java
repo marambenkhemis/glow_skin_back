@@ -1,14 +1,15 @@
 package com.glowskin.services;
 
-import com.glowskin.entities.Commande;
-import com.glowskin.entities.LigneCommande;
+import com.glowskin.dto.CommandeRequest;
+import com.glowskin.entities.*;
 import com.glowskin.enums.StatutCommande;
-import com.glowskin.repositories.CommandeRepo;
+import com.glowskin.repositories.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -16,50 +17,183 @@ import java.util.List;
 public class CommandeService implements  ICommandeService {
     @Autowired
     private CommandeRepo commandeRepo;
+    @Autowired
+    private ClientRepo clientRepo;
+    @Autowired
+    private ProduitRepo produitRepo;
+    @Autowired
+    private PreparateurRepo preparateurRepo;
+    @Autowired
+    private LivreurRepo livreurRepo;
+
     @Override
-    public void CreerComande(Commande commande) {
+    public Commande CreerCommande(CommandeRequest req) {
+        Client client=clientRepo.findById(req.getClientId())
+                .orElseThrow(()->new RuntimeException("Client non trouvé"));
+
+        String adresse=(req.getAdresseLivraison()!=null && !req.getAdresseLivraison().isBlank())
+                ? req.getAdresseLivraison() : client.getAdresse();
+        Commande commande=new Commande();
+        commande.setReference("CMD"+String.format("%03d",commandeRepo.count()+1));
         commande.setDateCommande(LocalDateTime.now());
-         commande.setStatutCommande(StatutCommande.EN_ATTENTE);
-         commande.setMontantTotal(CalculerTotal(commande.getId()));
-         commandeRepo.save(commande);
+        commande.setStatutCommande(StatutCommande.EN_ATTENTE);
+        commande.setAdresseLivraison(adresse);
+        commande.setModePaiement(req.getModePaiement());
+        commande.setClient(client);
+
+        List<LigneCommande> lignes=new ArrayList<>();
+        for(CommandeRequest.LigneRequest lr:req.getLignes()){
+            Produit p=produitRepo.findById(lr.getProduitId())
+                    .orElseThrow(()->new RuntimeException("Produit non trouvé"));
+            LigneCommande lc=new LigneCommande();
+            lc.setProduit(p);
+            lc.setQuantite(lr.getQuantite());
+            lc.setCommande(commande);
+            lignes.add(lc);
+        }
+        commande.setLignes(lignes);
+        commande.setMontantTotal(calculerTotal(lignes));
+        return commandeRepo.save(commande);
 
     }
 
+    private double calculerTotal(List<LigneCommande> lignes) {
+        double total=lignes.stream().mapToDouble(LigneCommande::calculTotal).sum();
+        total += 7.00; //frais du livraison
+        return total;
+    }
+
+    private void mettreAJourStock(List<LigneCommande> lignes) {
+        for(LigneCommande lc:lignes){
+            Produit p=lc.getProduit();
+            if(p.getStock() < lc.getQuantite()){
+                throw new RuntimeException("Stock insufissant pour:" + p.getNom());
+            }
+            p.setStock(p.getStock()-lc.getQuantite());
+            produitRepo.save(p);
+        }
+    }
+
     @Override
-    public void ValiderCommande(int idCommande) {
-        Commande commande=commandeRepo.findById(idCommande)
-                .orElseThrow(()-> new RuntimeException("Commande untrovable"));
+    public Commande ValiderCommande(Integer idCommande) {
+        Commande commande=getById(idCommande);
+        if(commande.getStatutCommande()!=StatutCommande.EN_ATTENTE)
+            throw new RuntimeException("La commande n'est pas en attente");
+        mettreAJourStock(commande.getLignes());
         commande.setStatutCommande(StatutCommande.EN_PREPARATION);
-        commandeRepo.save(commande);
+       return commandeRepo.save(commande);
 
     }
 
     @Override
-    public void AnnulerCommande(int idCommande) {
-        Commande commande=commandeRepo.findById(idCommande)
-                .orElseThrow(()-> new RuntimeException("Commande untrovable"));
+    public Commande AnnulerCommande(Integer idCommande) {
+        Commande commande=getById(idCommande);
+        if(commande.getStatutCommande()!=StatutCommande.EN_ATTENTE)
+            throw new RuntimeException("Seules les commandes en attentre peuvent être validée");
         commande.setStatutCommande(StatutCommande.ANNULEE);
-        commandeRepo.save(commande);
+       return commandeRepo.save(commande);
 
     }
 
     @Override
-    public double CalculerTotal(int idCommande) {
-        Commande commande=commandeRepo.findById(idCommande)
-                .orElseThrow(()-> new RuntimeException("Commande untrovable"));
-        List<LigneCommande> lignes=commande.getLignes();
-        if(lignes.size()==0) {
-            return 0;
-        }
-        int s=0;
-        for(LigneCommande ligneCommande:lignes){
-            s+=ligneCommande.calculTotal();
-        }
-        return s;
+    public Commande assignerPreparateur(Integer commandeId, Integer preparateurId) {
+        Commande c=getById(commandeId);
+        if(c.getStatutCommande()!=StatutCommande.EN_ATTENTE)
+            throw new RuntimeException("La commande doit être en attente pour commencer préparation");
+        Preparateur prep=preparateurRepo.findById(preparateurId).orElseThrow();
+        c.setPreparateur(prep);
+        c.setStatutCommande(StatutCommande.EN_PREPARATION);
+        return commandeRepo.save(c);
     }
 
     @Override
-    public void MettreAJourStock(int idCommande) {
-//idk how to do this
+    public Commande CommencerPreparation(Integer idCommande) {
+        Commande commande=getById(idCommande);
+        if(commande.getStatutCommande()!=StatutCommande.EN_PREPARATION){
+            throw new RuntimeException("Commande n'est pas en préparation");
+        }
+        return commandeRepo.save(commande);
     }
+
+    @Override
+    public Commande marquerPrete(Integer idCommande) {
+        Commande c=getById(idCommande);
+        if(c.getStatutCommande()!=StatutCommande.EN_PREPARATION)
+            throw new RuntimeException("La commande n'est pas en préparation");
+        c.setStatutCommande(StatutCommande.PRETE);
+        return commandeRepo.save(c);
+    }
+
+    @Override
+    public Commande assignerLivreur(Integer commandeId, Integer livreurId) {
+        Commande c=getById(commandeId);
+        if(c.getStatutCommande()!=StatutCommande.PRETE)
+            throw new RuntimeException("La commande doit être prête avant assignation");
+        Livreur livreur = livreurRepo.findById(livreurId).orElseThrow();
+        c.setLivreur(livreur);
+        c.setStatutCommande(StatutCommande.EN_LIVRAISON);
+        return commandeRepo.save(c);
+    }
+
+    @Override
+    public Commande confirmerLivraison(Integer commandeId, boolean confirme) {
+        Commande c=getById(commandeId);
+        if (c.getStatutCommande() != StatutCommande.EN_LIVRAISON)
+            throw new RuntimeException("La commande n'est pas en livraison");
+        if (confirme) {
+            c.setStatutCommande(StatutCommande.LIVREE);
+            c.setDateLivraison(LocalDateTime.now());
+        } else {
+            c.setStatutCommande(StatutCommande.RETOURNEE);
+        }
+        return commandeRepo.save(c);
+    }
+
+    @Override
+    public Commande demarrerLivraison(Integer commandeId) {
+        Commande c=getById(commandeId);
+        if(c.getStatutCommande()!=StatutCommande.EN_LIVRAISON)
+            throw new RuntimeException("La commande n'est pas assigné à la livraison");
+        return commandeRepo.save(c);
+    }
+    @Override
+    public Commande refuserCommande(Integer commandeId) {
+        Commande c=getById(commandeId);
+        if (c.getStatutCommande() != StatutCommande.EN_LIVRAISON)
+            throw new RuntimeException("La commande n'est pas en livraison");
+        c.setLivreur(null);
+        c.setStatutCommande(StatutCommande.PRETE);
+        return commandeRepo.save(c);
+    }
+
+    @Override
+    public List<Commande> getAll() {
+        return commandeRepo.findAll();
+    }
+
+    @Override
+    public List<Commande> getByClient(Integer clientId) {
+        return commandeRepo.findByClientId(clientId);
+    }
+
+    @Override
+    public List<Commande> getByLivreur(Integer livreurId) {
+        return commandeRepo.findByLivreurId(livreurId);
+    }
+
+    @Override
+    public List<Commande> getByPreparateur(Integer preparateurId) {
+        return commandeRepo.findByPreparateurId(preparateurId);
+    }
+
+    @Override
+    public List<Commande> getByStatut(StatutCommande statutCommande) {
+        return commandeRepo.findByStatut(statutCommande);
+    }
+
+    @Override
+    public Commande getById(Integer id) {
+        return commandeRepo.findById(id).orElseThrow(()->new RuntimeException("commande non trouvé"));
+    }
+
 }

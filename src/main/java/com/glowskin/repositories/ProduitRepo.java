@@ -8,4 +8,6 @@ import java.util.List;
 public interface ProduitRepo extends JpaRepository<Produit,Integer> {
     List<Produit> findByAdministrateurId(Integer administrateurId);
     List<Produit> findByCategorieId(Integer categorieId);
+    List<Produit> findByNomContainingIgnoreCase(String nom);
+    List<Produit> findByPrixBetween (double min,double max);
 }
