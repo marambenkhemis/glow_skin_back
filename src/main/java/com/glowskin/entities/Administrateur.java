@@ -20,7 +20,7 @@ public class Administrateur extends Utilisateur {
 
     @Override
     public String getRole() {
-        return "Administrateur";
+        return "ADMIN";
     }
 
 }

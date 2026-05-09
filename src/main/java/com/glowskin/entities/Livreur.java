@@ -23,6 +23,6 @@ private List<Commande> commandes;
 
     @Override
     public String getRole() {
-        return "Livreur";
+        return "LIVREUR";
     }
 }

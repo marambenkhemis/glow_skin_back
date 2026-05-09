@@ -24,11 +24,7 @@ public class LigneCommande {
     @JoinColumn(name = "id_produit")
     private Produit produit;
 
-    /*@ManyToOne
-    @JoinColumn(name = "produit_id")
-    private Produit produit;
-
     public double calculTotal(){
         return quantite*produit.getPrix();
-    }*/
+    }
 }
