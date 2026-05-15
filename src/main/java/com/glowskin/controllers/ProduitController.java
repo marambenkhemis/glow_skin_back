@@ -1,7 +1,7 @@
 package com.glowskin.controllers;
 
 import com.glowskin.entities.Produit;
-import com.glowskin.services.ProduitService;
+import com.glowskin.services.IProduitService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -9,11 +9,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/produit")
+@RequestMapping("/produits")
 @RequiredArgsConstructor
 public class ProduitController {
     @Autowired
-    private ProduitService produitService;
+    private IProduitService produitService;
     @GetMapping("/all")
     public List<Produit> getall(){return produitService.getAll();}
     @GetMapping("/{id}")

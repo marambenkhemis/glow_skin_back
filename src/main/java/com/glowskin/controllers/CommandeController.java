@@ -3,7 +3,7 @@ package com.glowskin.controllers;
 import com.glowskin.dto.CommandeRequest;
 import com.glowskin.entities.Commande;
 import com.glowskin.enums.StatutCommande;
-import com.glowskin.services.CommandeService;
+import com.glowskin.services.ICommandeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -11,11 +11,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/commande")
+@RequestMapping("/commandes")
 @RequiredArgsConstructor
 public class CommandeController {
     @Autowired
-    private CommandeService commandeService;
+    private ICommandeService commandeService;
     @GetMapping
     public List<Commande> getAll() {
         return commandeService.getAll();
@@ -46,7 +46,8 @@ public class CommandeController {
         return commandeService.getByStatut(statut);
     }
     @PostMapping
-    public Commande creerCommande(@RequestBody CommandeRequest commandeRequest){return commandeService.CreerCommande(commandeRequest);}
+    public Commande creerCommande(@RequestBody CommandeRequest commandeRequest){
+        return commandeService.CreerCommande(commandeRequest);}
     //preparation
     @PutMapping("/{id}/assigner-preparateur/{prepId}")
     public Commande assignerPreparateur(@PathVariable("id") Integer id, @PathVariable("prepId") Integer prepId) {
