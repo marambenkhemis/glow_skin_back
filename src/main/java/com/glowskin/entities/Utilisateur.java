@@ -1,6 +1,7 @@
 package com.glowskin.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.persistence.*;
@@ -17,7 +18,7 @@ import lombok.*;
 @JsonSubTypes({
         @JsonSubTypes.Type(value=Administrateur.class,name="ADMIN"),
         @JsonSubTypes.Type(value=Client.class,name="CLIENT"),
-        @JsonSubTypes.Type(value=Preparateur.class,name="Preparateur"),
+        @JsonSubTypes.Type(value=Preparateur.class,name="PREPARATEUR"),
         @JsonSubTypes.Type(value=Livreur.class,name="LIVREUR"),
 
 })
@@ -28,7 +29,7 @@ public abstract class Utilisateur {
     private String nom;
     @Column(unique = true)
     private String email;
-    @JsonIgnore
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private boolean actif=true;
 

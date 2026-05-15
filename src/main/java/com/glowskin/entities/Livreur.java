@@ -1,5 +1,6 @@
 package com.glowskin.entities;
 
+import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -10,7 +11,7 @@ import lombok.Setter;
 
 import java.util.List;
 @Entity
-@Table(name = "livreur")
+@DiscriminatorValue("LIVREUR")
 @Getter
 @Setter
 @AllArgsConstructor

@@ -10,5 +10,5 @@ public interface CommandeRepo extends JpaRepository<Commande,Integer> {
     List<Commande> findByClientId(Integer clientId);
     List<Commande> findByPreparateurId(Integer preparateurId);
     List<Commande> findByLivreurId(Integer livreurId);
-    List<Commande> findByStatut(StatutCommande statut);
+    List<Commande> findByStatutCommande(StatutCommande statut);
 }

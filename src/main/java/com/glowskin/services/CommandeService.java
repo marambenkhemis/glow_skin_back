@@ -188,7 +188,7 @@ public class CommandeService implements  ICommandeService {
 
     @Override
     public List<Commande> getByStatut(StatutCommande statutCommande) {
-        return commandeRepo.findByStatut(statutCommande);
+        return commandeRepo.findByStatutCommande(statutCommande);
     }
 
     @Override
