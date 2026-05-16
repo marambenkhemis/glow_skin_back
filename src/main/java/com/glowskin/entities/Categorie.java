@@ -20,8 +20,8 @@ public class Categorie {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String nom;
-    @OneToMany
     @JsonIgnore
+    @OneToMany(mappedBy = "categorie")
     private List<Produit> produits;
 
 }

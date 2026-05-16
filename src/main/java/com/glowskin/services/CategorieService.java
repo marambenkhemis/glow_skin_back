@@ -38,7 +38,14 @@ public class CategorieService implements ICategorieService{
 
     @Override
     public void supprimerCategorie(Integer id) {
-        getById(id);
+        Categorie categorie = categorieRepo.findById(id)
+                .orElseThrow(() -> new RuntimeException("Categorie introuvable"));
+
+        if (!categorie.getProduits().isEmpty()) {
+            throw new RuntimeException(
+                    "Impossible de supprimer une catégorie contenant des produits"
+            );
+        }
         categorieRepo.deleteById(id);
     }
 }
