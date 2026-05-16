@@ -40,5 +40,6 @@ public class Produit {
     @JsonIgnoreProperties({"produits"})
     private  Categorie categorie;
     @OneToMany(mappedBy = "produit")
+    @JsonIgnoreProperties({"produit", "commande"})
     private List<LigneCommande> ligneCommandes;
 }

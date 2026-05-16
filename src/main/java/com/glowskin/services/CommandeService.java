@@ -28,38 +28,39 @@ public class CommandeService implements  ICommandeService {
 
     @Override
     public Commande CreerCommande(CommandeRequest req) {
-        Client client=clientRepo.findById(req.getClientId())
-                .orElseThrow(()->new RuntimeException("Client non trouvé"));
+        Client client = clientRepo.findById(req.getClientId())
+                .orElseThrow(() -> new RuntimeException("Client non trouvé"));
 
-        String adresse=(req.getAdresseLivraison()!=null && !req.getAdresseLivraison().isBlank())
+        String adresse = (req.getAdresseLivraison() != null && !req.getAdresseLivraison().isBlank())
                 ? req.getAdresseLivraison() : client.getAdresse();
-        Commande commande=new Commande();
-        commande.setReference("CMD"+String.format("%03d",commandeRepo.count()+1));
+
+        Commande commande = new Commande();
+        commande.setReference("CMD" + String.format("%03d", commandeRepo.count() + 1));
         commande.setDateCommande(LocalDateTime.now());
         commande.setStatutCommande(StatutCommande.EN_ATTENTE);
         commande.setAdresseLivraison(adresse);
         commande.setModePaiement(req.getModePaiement());
         commande.setClient(client);
-
-        List<LigneCommande> lignes=new ArrayList<>();
-        for(CommandeRequest.LigneRequest lr:req.getLignes()){
-            Produit p=produitRepo.findById(lr.getProduitId())
-                    .orElseThrow(()->new RuntimeException("Produit non trouvé"));
-            LigneCommande lc=new LigneCommande();
+        Commande savedCommande = commandeRepo.save(commande);
+        List<LigneCommande> lignes = new ArrayList<>();
+        for (CommandeRequest.LigneRequest lr : req.getLignes()) {
+            Produit p = produitRepo.findById(lr.getProduitId())
+                    .orElseThrow(() -> new RuntimeException("Produit non trouvé"));
+            LigneCommande lc = new LigneCommande();
             lc.setProduit(p);
             lc.setQuantite(lr.getQuantite());
-            lc.setCommande(commande);
+            lc.setCommande(savedCommande);
             lignes.add(lc);
         }
-        commande.setLignes(lignes);
-        commande.setMontantTotal(calculerTotal(lignes));
-        return commandeRepo.save(commande);
 
+        savedCommande.setLignes(lignes);
+        savedCommande.setMontantTotal(calculerTotal(lignes));
+        return commandeRepo.save(savedCommande);
     }
 
     private double calculerTotal(List<LigneCommande> lignes) {
         double total=lignes.stream().mapToDouble(LigneCommande::calculTotal).sum();
-        total += 7.00; //frais du livraison
+        total += 7.00;
         return total;
     }
 

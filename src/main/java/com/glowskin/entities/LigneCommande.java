@@ -1,5 +1,6 @@
 package com.glowskin.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,9 +20,11 @@ public class LigneCommande {
 
     @ManyToOne
     @JoinColumn(name = "commande_id")
+    @JsonIgnoreProperties({"lignes", "client", "preparateur", "livreur"})
     private Commande commande;
     @ManyToOne
     @JoinColumn(name = "id_produit")
+    @JsonIgnoreProperties({"ligneCommandes"})
     private Produit produit;
 
     public double calculTotal(){
