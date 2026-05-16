@@ -1,5 +1,6 @@
 package com.glowskin.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -20,6 +21,7 @@ public class Categorie {
     private Integer id;
     private String nom;
     @OneToMany
+    @JsonIgnore
     private List<Produit> produits;
 
 }

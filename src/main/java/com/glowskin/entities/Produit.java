@@ -20,11 +20,13 @@ public class Produit {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
     private String nom;
+    @Column(columnDefinition = "TEXT")
     private String description;
     private double prix;
     private Integer stock;
     private double promotion = 0;
     private double tauxReduction = 0;
+    @Column(columnDefinition = "TEXT")
     private String imageUrl;
     private double note = 0;
     private int nombreAvis = 0;
