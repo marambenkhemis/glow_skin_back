@@ -46,6 +46,8 @@ public class CommandeService implements  ICommandeService {
         for (CommandeRequest.LigneRequest lr : req.getLignes()) {
             Produit p = produitRepo.findById(lr.getProduitId())
                     .orElseThrow(() -> new RuntimeException("Produit non trouvé"));
+            p.setStock(p.getStock()-lr.getQuantite());
+            produitRepo.save(p);
             LigneCommande lc = new LigneCommande();
             lc.setProduit(p);
             lc.setQuantite(lr.getQuantite());
