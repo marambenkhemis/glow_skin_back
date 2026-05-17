@@ -10,7 +10,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class CategorieService implements ICategorieService{
+public class CategorieService implements ICategorieService {
 
     @Autowired
     private CategorieRepo categorieRepo;
@@ -22,7 +22,7 @@ public class CategorieService implements ICategorieService{
 
     @Override
     public Categorie getById(Integer id) {
-        return categorieRepo.findById(id).orElseThrow(()->new RuntimeException("categorie non trouvé"));
+        return categorieRepo.findById(id).orElseThrow(() -> new RuntimeException("categorie non trouvé"));
     }
 
     @Override
@@ -32,8 +32,11 @@ public class CategorieService implements ICategorieService{
 
     @Override
     public Categorie modifierCategorie(Categorie c) {
-        getById(c.getId());
-        return categorieRepo.save(c);
+            // make sure id exists before saving
+            categorieRepo.findById(c.getId())
+                    .orElseThrow(() -> new RuntimeException("Categorie non trouvé"));
+            return categorieRepo.save(c);
+
     }
 
     @Override

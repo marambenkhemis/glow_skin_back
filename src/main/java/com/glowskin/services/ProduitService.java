@@ -41,7 +41,9 @@ public class ProduitService implements IProduitService{
 
     @Override
     public Produit modifierProduit(Produit p) {
-        getById(p.getId());
+        // make sure id exists before saving
+        produitRepo.findById(p.getId())
+                .orElseThrow(() -> new RuntimeException("Produit non trouvé"));
         return produitRepo.save(p);
     }
 
