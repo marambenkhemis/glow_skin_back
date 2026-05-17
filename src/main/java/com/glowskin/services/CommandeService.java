@@ -100,10 +100,12 @@ public class CommandeService implements  ICommandeService {
 
     @Override
     public Commande assignerPreparateur(Integer commandeId, Integer preparateurId) {
-        Commande c=getById(commandeId);
+        Commande c = commandeRepo.findById(commandeId)
+                .orElseThrow(() -> new RuntimeException("Commande introuvable"));
         if(c.getStatutCommande()!=StatutCommande.EN_ATTENTE)
             throw new RuntimeException("La commande doit être en attente pour commencer préparation");
-        Preparateur prep=preparateurRepo.findById(preparateurId).orElseThrow();
+        Preparateur prep = preparateurRepo.findById(preparateurId)
+                .orElseThrow(() -> new RuntimeException("Préparateur introuvable"));
         c.setPreparateur(prep);
         c.setStatutCommande(StatutCommande.EN_PREPARATION);
         return commandeRepo.save(c);
@@ -129,10 +131,12 @@ public class CommandeService implements  ICommandeService {
 
     @Override
     public Commande assignerLivreur(Integer commandeId, Integer livreurId) {
-        Commande c=getById(commandeId);
+        Commande c = commandeRepo.findById(commandeId)
+                .orElseThrow(() -> new RuntimeException("Commande introuvable"));
         if(c.getStatutCommande()!=StatutCommande.PRETE)
             throw new RuntimeException("La commande doit être prête avant assignation");
-        Livreur livreur = livreurRepo.findById(livreurId).orElseThrow();
+        Livreur livreur = livreurRepo.findById(livreurId)
+                .orElseThrow(() -> new RuntimeException("Préparateur introuvable"));
         c.setLivreur(livreur);
         c.setStatutCommande(StatutCommande.EN_LIVRAISON);
         return commandeRepo.save(c);
