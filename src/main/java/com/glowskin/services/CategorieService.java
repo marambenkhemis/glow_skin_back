@@ -32,7 +32,7 @@ public class CategorieService implements ICategorieService {
 
     @Override
     public Categorie modifierCategorie(Categorie c) {
-            // make sure id exists before saving
+
             categorieRepo.findById(c.getId())
                     .orElseThrow(() -> new RuntimeException("Categorie non trouvé"));
             return categorieRepo.save(c);

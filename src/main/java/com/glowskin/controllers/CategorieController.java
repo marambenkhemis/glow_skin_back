@@ -32,7 +32,7 @@ public class CategorieController {
     }
     @PutMapping("/{id}")
     public Categorie modifier(@PathVariable Integer id, @RequestBody Categorie c) {
-        c.setId(id); // important
+        c.setId(id);
         return categorieService.modifierCategorie(c);
     }
     @DeleteMapping("/{id}")

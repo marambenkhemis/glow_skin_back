@@ -52,7 +52,7 @@ public class CommandeController {
     @PostMapping
     public Commande creerCommande(@RequestBody CommandeRequest commandeRequest){
         return commandeService.CreerCommande(commandeRequest);}
-    //preparation
+
     @PutMapping("/{id}/assigner-preparateur/{prepId}")
     public Commande assignerPreparateur(@PathVariable("id") Integer id, @PathVariable("prepId") Integer prepId) {
         return commandeService.assignerPreparateur(id, prepId);
@@ -67,7 +67,7 @@ public class CommandeController {
     public Commande marquerPrete(@PathVariable("id") Integer id) {
         return commandeService.marquerPrete(id);
     }
-    //Livraison
+
     @PutMapping("/{id}/assigner-livreur/{livreurId}")
     public Commande assignerLivreur(@PathVariable("id") Integer id, @PathVariable("livreurId") Integer livreurId) {
         return commandeService.assignerLivreur(id, livreurId);
@@ -87,7 +87,7 @@ public class CommandeController {
     public Commande refuserCommande(@PathVariable("id") Integer id) {
         return commandeService.refuserCommande(id);
     }
-    //validation/annulation
+
     @PutMapping("/valider/{id}")
     public Commande valider(@PathVariable("id") Integer id) {
         return commandeService.ValiderCommande(id);
